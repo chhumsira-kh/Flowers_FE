@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, Heart, ShoppingBag, Truck, ShieldCheck } from 'lucide-vue-next'
 import { useProductStore } from '../stores/productStore'
@@ -9,7 +9,11 @@ import ProductCarousel from '../components/ProductCarousel.vue'
 const route = useRoute(), router = useRouter()
 const products = useProductStore(), favorites = useFavoriteStore(), cart = useCartStore()
 const product = computed(() => products.getById(route.params.id))
-const similar = computed(() => products.items.filter(p => p.id !== product.value?.id).slice(0, 6))
+const similar = computed(() => products.items.filter(p => String(p.id) !== String(product.value?.id)).slice(0, 6))
+watch(() => route.params.id, (id) => {
+  products.fetchProductById(id)
+  if (!products.loaded) products.fetchProducts()
+}, { immediate: true })
 </script>
 <template>
   <div v-if="product">
@@ -30,5 +34,6 @@ const similar = computed(() => products.items.filter(p => p.id !== product.value
     </div>
     <ProductCarousel :products="similar" title="You may also like" />
   </div>
-  <div v-else class="py-20 text-center"><h2 class="serif text-2xl">We couldn't find that flower.</h2><RouterLink to="/" class="mt-4 inline-block text-flora-green">Back to home</RouterLink></div>
+  <div v-else-if="products.detailLoading" class="py-20 text-center text-sm text-[#858a7e]">Loading flower details...</div>
+  <div v-else class="py-20 text-center"><h2 class="serif text-2xl">We couldn't find that flower.</h2><p v-if="products.error" class="mt-2 text-sm text-[#a66f70]">{{ products.error }}</p><RouterLink to="/" class="mt-4 inline-block text-flora-green">Back to home</RouterLink></div>
 </template>

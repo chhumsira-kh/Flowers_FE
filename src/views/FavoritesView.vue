@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { Heart, ShoppingBag } from 'lucide-vue-next'
 import { useFavoriteStore } from '../stores/favoriteStore'
 import { useProductStore } from '../stores/productStore'
@@ -7,6 +7,7 @@ import ProductCard from '../components/ProductCard.vue'
 const favorites = useFavoriteStore()
 const products = useProductStore()
 const saved = computed(() => products.items.filter(p => favorites.ids.includes(p.id)))
+onMounted(() => { products.fetchProducts() })
 </script>
 <template>
   <div>

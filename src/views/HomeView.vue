@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useAuthStore } from '../stores/authStore'
 import { useProductStore } from '../stores/productStore'
 import { categories } from '../data/products'
@@ -10,6 +10,7 @@ import ProductCard from '../components/ProductCard.vue'
 const auth = useAuthStore()
 const store = useProductStore()
 const trending = computed(() => store.filteredProducts)
+onMounted(() => { store.fetchProducts() })
 function selectCategory(category) { store.setCategory(store.category === category ? 'All' : category) }
 </script>
 <template>
@@ -36,7 +37,13 @@ function selectCategory(category) { store.setCategory(store.category === categor
     <section id="trending">
       <div class="mb-4 flex items-end justify-between gap-3"><div><p class="text-[10px] font-bold uppercase tracking-[.2em] text-flora-green">Handpicked for you</p><h2 class="serif mt-1 text-2xl font-semibold">Trending products</h2></div><button v-if="store.category !== 'All'" @click="store.setCategory('All')" class="text-xs font-semibold text-flora-green">Clear filter</button></div>
       <p v-if="store.query || store.category !== 'All'" class="mb-4 text-xs text-[#8b9083]">{{ trending.length }} result(s) found</p>
-      <div v-if="trending.length" class="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
+      <div v-if="store.loading && !store.items.length" class="rounded-3xl bg-white px-6 py-14 text-center text-sm text-[#858a7e]">Loading flowers...</div>
+      <div v-else-if="store.error && !store.items.length" class="rounded-3xl bg-[#fff5f3] px-6 py-14 text-center">
+        <p class="serif text-xl text-[#a66f70]">Couldn't load products</p>
+        <p class="mt-2 text-sm text-[#a66f70]">{{ store.error }}</p>
+        <button @click="store.fetchProducts(true)" class="mt-4 text-sm font-semibold text-flora-dark underline">Retry</button>
+      </div>
+      <div v-else-if="trending.length" class="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
         <ProductCard v-for="product in trending" :key="product.id" :product="product" />
       </div>
       <div v-else class="rounded-3xl bg-white px-6 py-14 text-center"><p class="serif text-xl">No blooms found</p><p class="mt-2 text-sm text-[#888]">Try another search or category.</p><button @click="store.query = ''; store.setCategory('All')" class="mt-4 text-sm font-semibold text-flora-green">Clear filters</button></div>
