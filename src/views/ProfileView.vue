@@ -14,7 +14,7 @@ const displayHandle = computed(() => {
   if (auth.user?.telegram_id) return `Telegram ID: ${auth.user.telegram_id}`
   return 'Open via Telegram bot to sign in'
 })
-function support() { toast.show('Support chat will be available soon.', 'info') }
+function support() { toast.show('Supports chat will be available soon.', 'info') }
 function signOut() {
   auth.logout()
   toast.show('You are signed out.', 'info')
