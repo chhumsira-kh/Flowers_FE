@@ -10,7 +10,11 @@ const auth = useAuthStore()
 const toast = useToastStore()
 const note = ref('')
 const shipping = computed(() => (cart.items.length ? 0 : 0))
-const sellerUsername = (import.meta.env.VITE_SELLER_TELEGRAM_USERNAME || '').trim().replace(/^@/, '')
+const sellerUsername = (import.meta.env.VITE_SELLER_TELEGRAM_USERNAME || 'chhumsira')
+  .trim()
+  .replace(/^https?:\/\/t\.me\//i, '')
+  .replace(/^@/, '')
+  .replace(/\/+$/, '')
 
 function sendOrderToTelegram() {
   if (!cart.items.length) return
