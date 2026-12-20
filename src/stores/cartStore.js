@@ -1,22 +1,107 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { useToastStore } from './toastStore'
+
+function normalizeCartItem(item) {
+  const numericPrice = Number(item?.price ?? 0)
+  const quantity = Math.max(1, Number(item?.quantity ?? 1) || 1)
+  return {
+    ...item,
+    price: Number.isFinite(numericPrice) ? numericPrice : 0,
+    quantity,
+  }
+}
+
 export const useCartStore = defineStore('cart', () => {
   const items = ref([])
   const count = computed(() => items.value.reduce((sum, item) => sum + item.quantity, 0))
-  const subtotal = computed(() => items.value.reduce((sum, item) => sum + item.price * item.quantity, 0))
+  const subtotal = computed(() => items.value.reduce((sum, item) => sum + Number(item.price ?? 0) * item.quantity, 0))
   const total = computed(() => subtotal.value)
+
   function persist() { localStorage.setItem('florago-cart', JSON.stringify(items.value)) }
-  function load() { try { items.value = JSON.parse(localStorage.getItem('florago-cart') || '[]') } catch { items.value = [] } }
-  function add(product) {
-    const found = items.value.find(i => i.id === product.id)
-    if (found) found.quantity++
-    else items.value.push({ ...product, quantity: 1 })
-    persist(); useToastStore().show(`${product.name} added to cart`)
+  function load() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('florago-cart') || '[]')
+      items.value = Array.isArray(parsed) ? parsed.map(normalizeCartItem) : []
+    } catch {
+      items.value = []
+    }
   }
-  function increase(id) { const item = items.value.find(i => i.id === id); if (item) item.quantity++; persist() }
-  function decrease(id) { const item = items.value.find(i => i.id === id); if (item) { item.quantity--; if (item.quantity <= 0) remove(id); else persist() } }
-  function remove(id) { items.value = items.value.filter(i => i.id !== id); persist(); useToastStore().show('Item removed', 'info') }
+  function add(product) {
+    const targetId = String(product.id)
+    const found = items.value.find(i => String(i.id) === targetId)
+    if (found) found.quantity++
+    else items.value.push(normalizeCartItem({ ...product, quantity: 1 }))
+    persist()
+    useToastStore().show(`${product.name} added to cart`)
+  }
+  function increase(id) {
+    const targetId = String(id)
+    const item = items.value.find(i => String(i.id) === targetId)
+    if (item) {
+      item.quantity++
+      persist()
+    }
+  }
+  function decrease(id) {
+    const targetId = String(id)
+    const item = items.value.find(i => String(i.id) === targetId)
+    if (item) {
+      item.quantity--
+      if (item.quantity <= 0) remove(id)
+      else persist()
+    }
+  }
+  function remove(id) {
+    const targetId = String(id)
+    items.value = items.value.filter(i => String(i.id) !== targetId)
+    persist()
+    useToastStore().show('Item removed', 'info')
+  }
   function clear() { items.value = []; persist() }
-  return { items, count, subtotal, total, load, add, increase, decrease, remove, clear }
+
+  function buildOrderMessage({ customerName = '', customerUsername = '', note = '' } = {}) {
+    const lines = ['Hello! I would like to place an order from FloraGo:']
+
+    if (customerName || customerUsername) {
+      const customer = [customerName, customerUsername ? `@${customerUsername}` : '']
+        .filter(Boolean)
+        .join(' ')
+      lines.push('', `Customer: ${customer}`)
+    }
+
+    lines.push('', 'Items:')
+    items.value.forEach((item, index) => {
+      const lineTotal = (Number(item.price ?? 0) * item.quantity).toFixed(2)
+      lines.push(`${index + 1}. ${item.name} x${item.quantity} - $${lineTotal}`)
+    })
+
+    lines.push(
+      '',
+      `Subtotal: $${subtotal.value.toFixed(2)}`,
+      'Delivery: Free',
+      `Total: $${total.value.toFixed(2)}`
+    )
+
+    const trimmedNote = note.trim()
+    if (trimmedNote) {
+      lines.push('', `Note / Address: ${trimmedNote}`)
+    }
+
+    return lines.join('\n')
+  }
+
+  return {
+    items,
+    count,
+    subtotal,
+    total,
+    load,
+    add,
+    increase,
+    decrease,
+    remove,
+    clear,
+    buildOrderMessage,
+  }
 })
