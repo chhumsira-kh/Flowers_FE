@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 export const TOKEN_STORAGE_KEY = 'florago-token'
-const API_URL = import.meta.env.VITE_API_URL || 'https://flowersbe.vercel.app/api'
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
 
 const api = axios.create({
   baseURL: API_URL,
