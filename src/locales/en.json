@@ -1,0 +1,17 @@
+{
+  "app": {
+    "title": "Welcome",
+    "description": "Welcome to our website"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "contact": "Contact"
+  },
+  "button": {
+    "language": "Change Language"
+  },
+  "profile": {
+    "signin": "Not Signed in"
+  }
+}

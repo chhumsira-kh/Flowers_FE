@@ -1,6 +1,6 @@
 <script setup>
 import { useRouter } from 'vue-router'
-import { Leaf, Search, ShoppingBag } from 'lucide-vue-next'
+import { Leaf, Search, ShoppingBag, User } from 'lucide-vue-next'
 import { useAuthStore } from '../stores/authStore'
 import { useCartStore } from '../stores/cartStore'
 import { useProductStore } from '../stores/productStore'
@@ -8,7 +8,6 @@ const router = useRouter()
 const auth = useAuthStore()
 const cart = useCartStore()
 const products = useProductStore()
-const defaultAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces'
 function search(value) { products.query = value; if (router.currentRoute.value.name !== 'home') router.push('/') }
 </script>
 <template>
@@ -27,7 +26,8 @@ function search(value) { products.query = value; if (router.currentRoute.value.n
           <ShoppingBag :size="19" /><span v-if="cart.count" class="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-flora-green px-1 text-[10px] font-bold text-white">{{ cart.count }}</span>
         </button>
         <RouterLink to="/profile" class="grid h-10 w-10 place-items-center overflow-hidden rounded-full border-2 border-white bg-[#eadbd2] text-sm font-semibold text-flora-dark" aria-label="Profile">
-          <img :src="auth.user?.photo_url || defaultAvatar" alt="Profile" class="h-full w-full object-cover" />
+          <img v-if="auth.user?.photo_url" :src="auth.user.photo_url" alt="Profile" class="h-full w-full object-cover">
+          <User v-else :size="28" />
         </RouterLink>
       </div>
     </div>
