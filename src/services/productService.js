@@ -1,6 +1,7 @@
 import api from "./api";
 
-export const productService = {    async getAllProducts() {
+export const productService = {    
+    async getAllProducts() {
         try {
             const response = await api.get("/products");
             return response.data;
@@ -16,7 +17,17 @@ export const productService = {    async getAllProducts() {
         } catch (error) {
             throw error;
         }
-    }
+    },
+
+    //category
+    async getAllcategory() {
+        try {
+            const response = await api.get("/category");
+            return response.data;
+        }catch(error){
+            console.error
+        }
+    },
 
 
 }
