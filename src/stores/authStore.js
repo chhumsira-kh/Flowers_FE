@@ -15,6 +15,16 @@ export const useAuthStore = defineStore('auth', () => {
   let initPromise = null
 
   const isAuthenticated = computed(() => Boolean(token.value && user.value))
+  const isAdmin = computed(() => {
+    if (!user.value) return false
+    const role = String(user.value.role || user.value.user_role || '').toLowerCase()
+    if (role === 'admin' || role === 'superadmin') return true
+    if (user.value.is_admin === true || user.value.isAdmin === true) return true
+    if (Array.isArray(user.value.roles)) {
+      return user.value.roles.some((r) => String(r?.name || r).toLowerCase() === 'admin')
+    }
+    return false
+  })
   const fullName = computed(() => {
     if (!user.value) return ''
     return [user.value.first_name, user.value.last_name].filter(Boolean).join(' ')
@@ -44,6 +54,30 @@ export const useAuthStore = defineStore('auth', () => {
     }
     setSession(result.token, result.user)
     return result
+  }
+
+  async function loginWithEmail(email, password) {
+    loading.value = true
+    error.value = ''
+    try {
+      const result = await authService.loginWithEmail(email, password)
+      const payload = result?.data && typeof result.data === 'object' ? result.data : result
+      const nextToken = payload?.token || payload?.access_token || payload?.accessToken
+      const nextUser = payload?.user || payload?.admin || null
+
+      if (!nextToken) {
+        throw new Error(result?.message || 'Invalid login response from server')
+      }
+
+      setSession(nextToken, nextUser)
+      initialized.value = true
+      return { token: nextToken, user: nextUser }
+    } catch (err) {
+      error.value = err?.message || 'Invalid email or password'
+      throw err
+    } finally {
+      loading.value = false
+    }
   }
 
   async function fetchCurrentUser() {
@@ -116,10 +150,12 @@ export const useAuthStore = defineStore('auth', () => {
     error,
     isTelegram,
     isAuthenticated,
+    isAdmin,
     fullName,
     initAuth,
     retryAuth,
     loginWithTelegram,
+    loginWithEmail,
     fetchCurrentUser,
     logout,
   }

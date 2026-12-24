@@ -2,13 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { font-family: 'DM Sans', sans-serif; color: #252525; background: #FAF9F6; font-synthesis: none; text-rendering: optimizeLegibility; }
+:root { 
+    font-family: 'DM Sans', sans-serif; 
+    color: #252525; 
+    background: #FAF9F6; 
+    font-synthesis: none; 
+    text-rendering: optimizeLegibility; 
+}
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; }
-button, input { font: inherit; }
+body { 
+    margin: 0; 
+    min-width: 320px; 
+}
+button, input { 
+    font: inherit; 
+}
 button { -webkit-tap-highlight-color: transparent; }
-.page-shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 26px 0 112px; }
-.serif { font-family: 'Playfair Display', serif; }
+.page-shell { 
+    width: min(1180px, calc(100% - 40px)); 
+    margin: 0 auto; padding: 26px 0 112px; 
+}
+.serif { 
+    font-family: 'Playfair Display', serif; 
+}
+.khmer-regular { 
+    font-family: 'Khmer', sans-serif; 
+    font-weight: 400; font-style: normal; 
+}
+html[lang="km"], html[lang="km"] .serif { font-family: 'Khmer', 'DM Sans', sans-serif; }
 .soft-shadow { box-shadow: 0 8px 28px rgba(48, 62, 37, .07); }
 .product-image { transition: transform .5s ease; }
 .product-card:hover .product-image { transform: scale(1.045); }

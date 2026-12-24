@@ -12,6 +12,16 @@ export const authService = {
   },
 
   /**
+   * Authenticate an admin/user with email and password against the backend database.
+   * @param {string} email
+   * @param {string} password
+   */
+  async loginWithEmail(email, password) {
+    const { data } = await api.post('/auth/login', { email, password })
+    return data
+  },
+
+  /**
    * Fetch the authenticated customer profile using the active JWT.
    */
   async getMe() {
