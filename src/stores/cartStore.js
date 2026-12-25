@@ -49,7 +49,7 @@ export const useCartStore = defineStore('cart', () => {
     }
     if (items.value.length > 0) {
       useToastStore().show(
-        `You can only order 1 product at a time. Remove "${items.value[0].name}" from cart first.`,
+        `You can only order 1 product at a time.`,
         'info'
       )
       return false

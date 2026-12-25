@@ -39,6 +39,8 @@ function sendOrderToTelegram() {
     window.open(url, '_blank', 'noopener,noreferrer')
   }
 
+  cart.clear()
+  note.value = ''
   toast.show(t('cart.openingTelegram'), 'info')
 }
 
