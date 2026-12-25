@@ -3,7 +3,6 @@ import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '../stores/authStore'
 import { useProductStore } from '../stores/productStore'
-import { categories } from '../data/products'
 import SearchBar from '../components/SearchBar.vue'
 import PromoBanner from '../components/PromoBanner.vue'
 import CategoryCard from '../components/CategoryCard.vue'
@@ -12,7 +11,10 @@ const { t } = useI18n()
 const auth = useAuthStore()
 const store = useProductStore()
 const trending = computed(() => store.filteredProducts)
-onMounted(() => { store.fetchProducts() })
+onMounted(() => {
+  store.fetchProducts()
+  store.fetchCategories()
+})
 function selectCategory(category) { store.setCategory(store.category === category ? 'All' : category) }
 </script>
 <template>
@@ -32,8 +34,14 @@ function selectCategory(category) { store.setCategory(store.category === categor
     <PromoBanner />
     <section>
       <div class="mb-3 flex items-end justify-between"><div><p class="text-[10px] font-bold uppercase tracking-[.2em] text-flora-green">{{ t('home.categoryEyebrow') }}</p><h2 class="serif mt-1 text-2xl font-semibold">{{ t('home.categoryTitle') }}</h2></div><button @click="store.setCategory('All')" class="text-xs font-semibold text-flora-green">{{ t('home.viewAll') }}</button></div>
-      <div class="no-scrollbar -mx-2 flex gap-2 overflow-x-auto px-1 sm:justify-start">
-        <CategoryCard v-for="category in categories" :key="category.key" :category="category" :active="store.category === category.key" @select="selectCategory" />
+      <div v-if="store.categoriesLoading && !store.categories.length" class="flex gap-2 overflow-x-auto px-1">
+        <div v-for="n in 3" :key="n" class="flex min-w-[104px] flex-col items-center gap-2 p-2">
+          <div class="h-[82px] w-[82px] animate-pulse rounded-[26px] bg-white"></div>
+          <div class="h-3 w-14 animate-pulse rounded bg-white"></div>
+        </div>
+      </div>
+      <div v-else class="no-scrollbar -mx-2 flex gap-2 overflow-x-auto px-1 sm:justify-start">
+        <CategoryCard v-for="category in store.categories" :key="category.key" :category="category" :active="store.category === category.key" @select="selectCategory" />
       </div>
     </section>
     <section id="trending">

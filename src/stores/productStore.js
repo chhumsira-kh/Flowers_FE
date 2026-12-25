@@ -6,7 +6,14 @@ function normalizeProduct(product) {
   if (!product || typeof product !== 'object') return null
   const rawCategory = product.category
   const categoryName =
-    typeof rawCategory === 'string' ? rawCategory : rawCategory?.name || ''
+    typeof rawCategory === 'string'
+      ? rawCategory
+      : rawCategory?.name || product.category_name || ''
+  const rawCategoryId =
+    product.category_id ??
+    (typeof rawCategory === 'object' && rawCategory !== null
+      ? rawCategory.id ?? rawCategory._id
+      : null)
   const rawImage =
     product.image ||
     product.image_url ||
@@ -21,33 +28,70 @@ function normalizeProduct(product) {
     name: product.name || product.title || '',
     price: Number.isFinite(numericPrice) ? numericPrice : 0,
     category: categoryName,
+    categoryId: rawCategoryId != null ? String(rawCategoryId) : null,
     image: rawImage,
     description: product.description || '',
   }
 }
 
+function normalizeCategory(category) {
+  if (!category || typeof category !== 'object') return null
+  const id = category.id ?? category._id
+  const name = category.name || category.title || ''
+  if (!name) return null
+  const image = category.image || category.image_url || category.imageUrl || ''
+
+  return {
+    ...category,
+    id,
+    key: id != null ? String(id) : name,
+    name,
+    image,
+  }
+}
+
 export const useProductStore = defineStore('products', () => {
   const items = ref([])
+  const categories = ref([])
   const selectedProduct = ref(null)
   const query = ref('')
   const category = ref('All')
   const loading = ref(false)
+  const categoriesLoading = ref(false)
   const detailLoading = ref(false)
   const loaded = ref(false)
+  const categoriesLoaded = ref(false)
   const error = ref('')
+  const categoriesError = ref('')
 
   let fetchPromise = null
+  let fetchCategoriesPromise = null
 
   const filteredProducts = computed(() => {
     const search = query.value.trim().toLowerCase()
-    const activeCategory = category.value.toLowerCase()
+    const activeCategory = String(category.value ?? 'All')
+    const activeLower = activeCategory.toLowerCase()
+    const activeCatObj =
+      activeLower === 'all'
+        ? null
+        : categories.value.find(
+            (c) =>
+              String(c.key) === activeCategory ||
+              String(c.name || '').toLowerCase() === activeLower
+          )
 
     return items.value.filter((p) => {
       const matchesQuery =
         !search || String(p.name || '').toLowerCase().includes(search)
       const matchesCategory =
-        activeCategory === 'all' ||
-        String(p.category || '').toLowerCase() === activeCategory
+        activeLower === 'all' ||
+        (activeCatObj?.id != null &&
+          p.categoryId != null &&
+          String(p.categoryId) === String(activeCatObj.id)) ||
+        (activeCatObj?.name &&
+          String(p.category || '').toLowerCase() ===
+            String(activeCatObj.name).toLowerCase()) ||
+        String(p.category || '').toLowerCase() === activeLower
       return matchesQuery && matchesCategory
     })
   })
@@ -117,22 +161,56 @@ export const useProductStore = defineStore('products', () => {
     }
   }
 
+  async function fetchCategories(force = false) {
+    if (categoriesLoaded.value && !force) return categories.value
+    if (fetchCategoriesPromise && !force) return fetchCategoriesPromise
+
+    categoriesLoading.value = true
+    categoriesError.value = ''
+
+    const request = (async () => {
+      try {
+        const data = await productService.getAllcategory()
+        const list = Array.isArray(data)
+          ? data
+          : data?.categories || data?.data || data?.items || []
+        categories.value = list.map(normalizeCategory).filter(Boolean)
+        categoriesLoaded.value = true
+        return categories.value
+      } catch (err) {
+        categoriesError.value = err?.message || 'Failed to load categories'
+        return categories.value
+      } finally {
+        categoriesLoading.value = false
+        fetchCategoriesPromise = null
+      }
+    })()
+
+    fetchCategoriesPromise = request
+    return request
+  }
+
   function setCategory(value) {
     category.value = value
   }
 
   return {
     items,
+    categories,
     selectedProduct,
     query,
     category,
     loading,
+    categoriesLoading,
     detailLoading,
     loaded,
+    categoriesLoaded,
     error,
+    categoriesError,
     filteredProducts,
     getById,
     fetchProducts,
+    fetchCategories,
     fetchProductById,
     setCategory,
   }
