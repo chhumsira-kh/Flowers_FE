@@ -87,12 +87,12 @@ export const useCartStore = defineStore('cart', () => {
   function buildOrderMessage({ customerName = '', customerUsername = '', note = '' } = {}) {
     const lines = ['Hello! I am interested in this flower:']
 
-    if (customerName || customerUsername) {
-      const customer = [customerName, customerUsername ? `@${customerUsername}` : '']
-        .filter(Boolean)
-        .join(' ')
-      lines.push('', `Customer: ${customer}`)
-    }
+    // if (customerName || customerUsername) {
+    //   const customer = [customerName, customerUsername ? `@${customerUsername}` : '']
+    //     .filter(Boolean)
+    //     .join(' ')
+    //   lines.push('', `Customer: ${customer}`)
+    // }
 
     lines.push('', 'Items:')
     items.value.forEach((item, index) => {
