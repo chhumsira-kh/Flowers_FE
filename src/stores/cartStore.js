@@ -12,6 +12,17 @@ function normalizeCartItem(item) {
   }
 }
 
+
+function resolveImageUrl(image) {
+  if (typeof image !== 'string') return ''
+  const trimmed = image.trim()
+  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  if (trimmed.startsWith('/') && typeof window !== 'undefined') {
+    return `${window.location.origin}${trimmed}`
+  }
+  return ''
+}
+
 export const useCartStore = defineStore('cart', () => {
   const items = ref([])
   const count = computed(() => items.value.reduce((sum, item) => sum + item.quantity, 0))
@@ -61,7 +72,7 @@ export const useCartStore = defineStore('cart', () => {
   function clear() { items.value = []; persist() }
 
   function buildOrderMessage({ customerName = '', customerUsername = '', note = '' } = {}) {
-    const lines = ['Hello! I would like to place an order from FloraGo:']
+    const lines = ['Hello! I am interested in this flower:']
 
     if (customerName || customerUsername) {
       const customer = [customerName, customerUsername ? `@${customerUsername}` : '']
@@ -73,15 +84,23 @@ export const useCartStore = defineStore('cart', () => {
     lines.push('', 'Items:')
     items.value.forEach((item, index) => {
       const lineTotal = (Number(item.price ?? 0) * item.quantity).toFixed(2)
-      lines.push(`${index + 1}. ${item.name} x${item.quantity} - $${lineTotal}`)
+      if (index > 0) lines.push('')
+      lines.push(`${index + 1}. ${item.name} x${item.quantity}`)
+      lines.push('')
+      lines.push(`Price: $${lineTotal}`)
+      lines.push('')
+      const imageUrl = resolveImageUrl(item.image)
+      if (imageUrl) {
+        lines.push(`Image: ${imageUrl}`)
+      }
     })
 
-    lines.push(
-      '',
-      `Subtotal: $${subtotal.value.toFixed(2)}`,
-      'Delivery: Free',
-      `Total: $${total.value.toFixed(2)}`
-    )
+    // lines.push(
+    //   '',
+    //   `Subtotal: $${subtotal.value.toFixed(2)}`,
+    //   'Delivery: Free',
+    //   `Total: $${total.value.toFixed(2)}`
+    // )
 
     const trimmedNote = note.trim()
     if (trimmedNote) {

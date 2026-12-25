@@ -11,7 +11,6 @@ const cart = useCartStore()
 const auth = useAuthStore()
 const toast = useToastStore()
 const note = ref('')
-const isPreparingOrder = ref(false)
 const shipping = computed(() => (cart.items.length ? 0 : 0))
 const sellerUsername = (import.meta.env.VITE_SELLER_TELEGRAM_USERNAME || 'chhumsira')
   .trim()
@@ -19,144 +18,11 @@ const sellerUsername = (import.meta.env.VITE_SELLER_TELEGRAM_USERNAME || 'chhums
   .replace(/^@/, '')
   .replace(/\/+$/, '')
 
-function sanitizeFileName(name) {
-  return (name || 'florago-item')
-    .toString()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'florago-item'
-}
-
-function getFileExtension(blob) {
-  const type = blob?.type || ''
-  if (type.includes('png')) return 'png'
-  if (type.includes('webp')) return 'webp'
-  if (type.includes('gif')) return 'gif'
-  return 'jpg'
-}
-
-function resolveImageSrc(image) {
-  if (typeof image !== 'string') return ''
-  const trimmed = image.trim()
-  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('data:image/')) return trimmed
-  if (trimmed.startsWith('/') && typeof window !== 'undefined') {
-    return `${window.location.origin}${trimmed}`
-  }
-  return ''
-}
-
-async function fetchImageBlob(imageUrl) {
-  const response = await fetch(imageUrl, { mode: 'cors' })
-  if (!response.ok) throw new Error('Failed to fetch image')
-  return response.blob()
-}
-
-function convertBlobToPng(blob) {
-  return new Promise((resolve, reject) => {
-    const objectUrl = URL.createObjectURL(blob)
-    const img = new Image()
-    img.onload = () => {
-      const canvas = document.createElement('canvas')
-      canvas.width = img.naturalWidth || img.width
-      canvas.height = img.naturalHeight || img.height
-      const ctx = canvas.getContext('2d')
-      if (!ctx) {
-        URL.revokeObjectURL(objectUrl)
-        reject(new Error('Canvas context unavailable'))
-        return
-      }
-      ctx.drawImage(img, 0, 0)
-      canvas.toBlob((pngBlob) => {
-        URL.revokeObjectURL(objectUrl)
-        if (pngBlob) resolve(pngBlob)
-        else reject(new Error('Failed to convert image to PNG'))
-      }, 'image/png')
-    }
-    img.onerror = () => {
-      URL.revokeObjectURL(objectUrl)
-      reject(new Error('Failed to load image for conversion'))
-    }
-    img.src = objectUrl
-  })
-}
-
-async function copyImageToClipboard(blob) {
-  if (!navigator.clipboard?.write || typeof window.ClipboardItem === 'undefined') {
-    return false
-  }
-  try {
-    const pngBlob = blob.type === 'image/png' ? blob : await convertBlobToPng(blob)
-    await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': pngBlob })])
-    return true
-  } catch {
-    return false
-  }
-}
-
-function downloadImageBlob(blob, baseName) {
-  const objectUrl = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = objectUrl
-  link.download = `${sanitizeFileName(baseName)}.${getFileExtension(blob)}`
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
-}
-
-async function prepareOrderImages() {
-  const seen = new Set()
-  const uniqueImages = []
-  for (const item of cart.items) {
-    const src = resolveImageSrc(item.image)
-    if (!src || seen.has(src)) continue
-    seen.add(src)
-    uniqueImages.push({ src, name: item.name })
-  }
-
-  if (!uniqueImages.length) return { status: 'none', count: 0 }
-
-  if (uniqueImages.length === 1) {
-    const target = uniqueImages[0]
-    try {
-      const blob = await fetchImageBlob(target.src)
-      const copied = await copyImageToClipboard(blob)
-      if (copied) return { status: 'copied', count: 1 }
-      downloadImageBlob(blob, target.name)
-      return { status: 'saved', count: 1 }
-    } catch {
-      return { status: 'failed', count: 0 }
-    }
-  }
-
-  let savedCount = 0
-  for (const target of uniqueImages) {
-    try {
-      const blob = await fetchImageBlob(target.src)
-      downloadImageBlob(blob, target.name)
-      savedCount++
-    } catch {
-      // Skip images that fail due to CORS or network errors
-    }
-  }
-
-  if (savedCount > 0) return { status: 'saved', count: savedCount }
-  return { status: 'failed', count: 0 }
-}
-
-async function sendOrderToTelegram() {
-  if (!cart.items.length || isPreparingOrder.value) return
+function sendOrderToTelegram() {
+  if (!cart.items.length) return
   if (!sellerUsername) {
     toast.show(t('cart.sellerNotConfigured'), 'info')
     return
-  }
-
-  isPreparingOrder.value = true
-  let imageResult = { status: 'none', count: 0 }
-  try {
-    imageResult = await prepareOrderImages()
-  } finally {
-    isPreparingOrder.value = false
   }
 
   const message = cart.buildOrderMessage({
@@ -173,15 +39,7 @@ async function sendOrderToTelegram() {
     window.open(url, '_blank', 'noopener,noreferrer')
   }
 
-  if (imageResult.status === 'copied') {
-    toast.show(t('cart.imageCopiedToast'), 'info')
-  } else if (imageResult.status === 'saved' && imageResult.count === 1) {
-    toast.show(t('cart.imageSavedToast'), 'info')
-  } else if (imageResult.status === 'saved' && imageResult.count > 1) {
-    toast.show(t('cart.imagesSavedToast', { count: imageResult.count }), 'info')
-  } else {
-    toast.show(t('cart.openingTelegram'), 'info')
-  }
+  toast.show(t('cart.openingTelegram'), 'info')
 }
 
 function clearCart() {
@@ -211,7 +69,7 @@ function clearCart() {
           <label for="order-note" class="block text-xs font-semibold text-[#6d7565]">{{ t('cart.noteLabel') }}</label>
           <textarea id="order-note" v-model="note" rows="2" :placeholder="t('cart.notePlaceholder')" class="mt-2 w-full resize-none rounded-2xl border border-[#e8e8df] bg-[#faf9f6] px-3.5 py-2.5 text-xs outline-none transition focus:border-flora-green"></textarea>
         </div>
-        <button @click="sendOrderToTelegram" :disabled="isPreparingOrder" class="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-flora-dark px-5 py-4 text-sm font-semibold text-white transition hover:bg-flora-green disabled:cursor-not-allowed disabled:opacity-70"><Send :size="17" />{{ isPreparingOrder ? t('cart.preparingOrder') : t('cart.sendOrder') }}</button>
+        <button @click="sendOrderToTelegram" class="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-flora-dark px-5 py-4 text-sm font-semibold text-white transition hover:bg-flora-green"><Send :size="17" />{{ t('cart.sendOrder') }}</button>
         <button @click="clearCart" class="mt-2 w-full py-2 text-xs font-semibold text-[#9a9e92] transition hover:text-[#a66f70]">{{ t('cart.clearCart') }}</button>
         <p class="mt-2 text-center text-[10px] leading-5 text-[#9a9e92]">{{ t('cart.telegramHint') }}</p>
       </aside>

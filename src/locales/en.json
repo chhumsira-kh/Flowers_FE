@@ -70,17 +70,13 @@
     "noteLabel": "Delivery address / note (optional)",
     "notePlaceholder": "Add delivery time, address, or card message...",
     "sendOrder": "Send order on Telegram",
-    "preparingOrder": "Preparing image...",
     "clearCart": "Clear cart",
-    "telegramHint": "Copies or saves your flower image without sending a URL, then opens Telegram so you can paste or attach it.",
+    "telegramHint": "Opens a pre-filled Telegram chat with our seller to confirm your order.",
     "emptyTitle": "Your cart is blooming empty",
     "emptyDesc": "Find something beautiful to send or keep.",
     "continueShopping": "Continue shopping",
     "sellerNotConfigured": "Seller Telegram username is not configured yet.",
     "openingTelegram": "Opening Telegram chat with seller...",
-    "imageCopiedToast": "Image copied! Paste it in Telegram with your order.",
-    "imageSavedToast": "Image saved! Attach it in Telegram with your order.",
-    "imagesSavedToast": "{count} images saved! Attach them in Telegram with your order.",
     "cartCleared": "Cart cleared"
   },
   "favorites": {
