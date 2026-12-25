@@ -12,16 +12,6 @@ function normalizeCartItem(item) {
   }
 }
 
-function resolveImageUrl(image) {
-  if (typeof image !== 'string') return ''
-  const trimmed = image.trim()
-  if (/^https?:\/\//i.test(trimmed)) return trimmed
-  if (trimmed.startsWith('/') && typeof window !== 'undefined') {
-    return `${window.location.origin}${trimmed}`
-  }
-  return ''
-}
-
 export const useCartStore = defineStore('cart', () => {
   const items = ref([])
   const count = computed(() => items.value.reduce((sum, item) => sum + item.quantity, 0))
@@ -84,10 +74,6 @@ export const useCartStore = defineStore('cart', () => {
     items.value.forEach((item, index) => {
       const lineTotal = (Number(item.price ?? 0) * item.quantity).toFixed(2)
       lines.push(`${index + 1}. ${item.name} x${item.quantity} - $${lineTotal}`)
-      const imageUrl = resolveImageUrl(item.image)
-      if (imageUrl) {
-        lines.push(`   Image: ${imageUrl}`)
-      }
     })
 
     lines.push(

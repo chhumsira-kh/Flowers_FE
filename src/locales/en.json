@@ -26,8 +26,8 @@
     "chooseLanguage": "Choose your preferred language",
     "english": "English",
     "khmer": "Khmer",
-    "notifications": "Notifications",
-    "notificationsDesc": "Receive updates about your orders",
+    "darkmode": "Switch Mode",
+    "darkmodeDesc": "Switch Mode",
     "disableNotifications": "Disable notifications",
     "enableNotifications": "Enable notifications",
     "supportChat": "Support chat",
@@ -35,7 +35,7 @@
     "supportSoon": "Support chat will be available soon.",
     "signOut": "Sign out",
     "signedOut": "You are signed out.",
-    "tagline": "FLORAGO · BLOOM WITH LOVE"
+    "tagline": "FLOWERGO · BLOOM WITH LOVE"
   },
   "home": {
     "connecting": "Connecting your Telegram account...",
@@ -70,13 +70,17 @@
     "noteLabel": "Delivery address / note (optional)",
     "notePlaceholder": "Add delivery time, address, or card message...",
     "sendOrder": "Send order on Telegram",
+    "preparingOrder": "Preparing image...",
     "clearCart": "Clear cart",
-    "telegramHint": "Opens a pre-filled Telegram chat with our seller to confirm your order.",
+    "telegramHint": "Copies or saves your flower image without sending a URL, then opens Telegram so you can paste or attach it.",
     "emptyTitle": "Your cart is blooming empty",
     "emptyDesc": "Find something beautiful to send or keep.",
     "continueShopping": "Continue shopping",
     "sellerNotConfigured": "Seller Telegram username is not configured yet.",
     "openingTelegram": "Opening Telegram chat with seller...",
+    "imageCopiedToast": "Image copied! Paste it in Telegram with your order.",
+    "imageSavedToast": "Image saved! Attach it in Telegram with your order.",
+    "imagesSavedToast": "{count} images saved! Attach them in Telegram with your order.",
     "cartCleared": "Cart cleared"
   },
   "favorites": {

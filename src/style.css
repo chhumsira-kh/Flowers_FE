@@ -1,3 +1,6 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,6 +11,77 @@
     background: #FAF9F6; 
     font-synthesis: none; 
     text-rendering: optimizeLegibility; 
+}
+html.dark {
+    color-scheme: dark;
+    color: #eef1ea;
+    background: #121510;
+}
+html.dark body {
+    color: #eef1ea;
+    background: #121510;
+}
+html.dark .bg-white,
+html.dark .bg-white\/95 {
+    background-color: #1c2119 !important;
+}
+html.dark .bg-flora-cream,
+html.dark .bg-flora-cream\/95,
+html.dark .bg-\[\#FAF9F6\],
+html.dark .bg-\[\#fafaf6\],
+html.dark .bg-\[\#f7f8f3\],
+html.dark .bg-\[\#f6f7f2\],
+html.dark .bg-\[\#f3f4ef\] {
+    background-color: #151912 !important;
+}
+html.dark .bg-flora-light {
+    background-color: #263022 !important;
+}
+html.dark .text-flora-dark {
+    color: #b7d29c !important;
+}
+html.dark .text-\[\#252525\],
+html.dark .text-\[\#3d4238\],
+html.dark .text-\[\#4b5046\] {
+    color: #eef1ea !important;
+}
+html.dark .text-\[\#6b7064\],
+html.dark .text-\[\#7f8678\],
+html.dark .text-\[\#7f8578\] {
+    color: #a9b2a1 !important;
+}
+html.dark .text-\[\#92978b\],
+html.dark .text-\[\#999e91\],
+html.dark .text-\[\#999e92\],
+html.dark .text-\[\#9a9e92\],
+html.dark .text-\[\#9aa092\],
+html.dark .text-\[\#a4aa9b\],
+html.dark .text-\[\#b1b4aa\] {
+    color: #848e7d !important;
+}
+html.dark .border-\[\#f0f0e9\],
+html.dark .border-\[\#ecebe2\],
+html.dark .border-\[\#e9e8df\],
+html.dark .border-\[\#e8e8df\],
+html.dark .border-\[\#e6e8df\],
+html.dark .border-\[\#cfd3c8\],
+html.dark .border-white {
+    border-color: #2b3327 !important;
+}
+html.dark .divide-\[\#f5f5ef\] > :not([hidden]) ~ :not([hidden]) {
+    border-color: #262e23 !important;
+}
+html.dark .soft-shadow {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+html.dark select,
+html.dark input,
+html.dark textarea {
+    color: #eef1ea;
+    
+}
+html.dark [role="switch"] > span {
+    background-color: #ffffff !important;
 }
 * { box-sizing: border-box; }
 body { 
@@ -37,3 +111,71 @@ html[lang="km"], html[lang="km"] .serif { font-family: 'Khmer', 'DM Sans', sans-
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 @media (min-width: 768px) { .page-shell { padding-top: 36px; padding-bottom: 56px; } }
 @media (max-width: 520px) { .page-shell { width: min(100% - 28px, 1180px); padding-top: 18px; } }
+
+@layer base {
+  .theme { 
+        --font-heading: var(--font-sans); 
+    }
+  :root { 
+        --background: 0 0% 100%; 
+        --foreground: 0 0% 3.9%; 
+        --card: 0 0% 100%; 
+        --card-foreground: 0 0% 3.9%; 
+        --popover: 0 0% 100%; 
+        --popover-foreground: 0 0% 3.9%; 
+        --primary: 0 0% 9%; 
+        --primary-foreground: 0 0% 98%; 
+        --secondary: 0 0% 96.1%; 
+        --secondary-foreground: 0 0% 9%; 
+        --muted: 0 0% 96.1%; 
+        --muted-foreground: 0 0% 45.1%; 
+        --accent: 0 0% 96.1%; 
+        --accent-foreground: 0 0% 9%; 
+        --destructive: 0 84.2% 60.2%; 
+        --destructive-foreground: 0 0% 98%; 
+        --border: 0 0% 89.8%; 
+        --input: 0 0% 89.8%; 
+        --ring: 0 0% 3.9%; 
+        --chart-1: 12 76% 61%; 
+        --chart-2: 173 58% 39%; 
+        --chart-3: 197 37% 24%; 
+        --chart-4: 43 74% 66%; 
+        --chart-5: 27 87% 67%; 
+        --radius: 0.5rem; 
+    }
+  .dark { 
+        --background: 0 0% 3.9%; 
+        --foreground: 0 0% 98%; 
+        --card: 0 0% 3.9%; 
+        --card-foreground: 0 0% 98%; 
+        --popover: 0 0% 3.9%; 
+        --popover-foreground: 0 0% 98%; 
+        --primary: 0 0% 98%; 
+        --primary-foreground: 0 0% 9%; 
+        --secondary: 0 0% 14.9%; 
+        --secondary-foreground: 0 0% 98%; 
+        --muted: 0 0% 14.9%; 
+        --muted-foreground: 0 0% 63.9%; 
+        --accent: 0 0% 14.9%; 
+        --accent-foreground: 0 0% 98%; 
+        --destructive: 0 62.8% 30.6%; 
+        --destructive-foreground: 0 0% 98%; 
+        --border: 0 0% 14.9%; 
+        --input: 0 0% 14.9%; 
+        --ring: 0 0% 83.1%; 
+        --chart-1: 220 70% 50%; 
+        --chart-2: 160 60% 45%; 
+        --chart-3: 30 80% 55%; 
+        --chart-4: 280 65% 60%; 
+        --chart-5: 340 75% 55%; 
+    } 
+}
+
+@layer base {
+  * {
+    @apply border-border; 
+    }
+  body {
+    @apply bg-background text-foreground; 
+    } 
+}

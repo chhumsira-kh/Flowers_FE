@@ -15,9 +15,9 @@ function search(value) { products.query = value; if (router.currentRoute.value.n
     <div class="mx-auto flex w-[min(1180px,calc(100%-40px))] items-center justify-between gap-4 py-4 max-[520px]:w-[calc(100%-28px)]">
       <RouterLink to="/" class="flex shrink-0 items-center gap-2 text-flora-dark">
         <span class="grid h-10 w-10 place-items-center rounded-2xl bg-flora-light"><Leaf :size="22" /></span>
-        <span class="serif text-[25px] font-bold tracking-tight">FloraGo<span class="text-flora-green">.</span></span>
+        <span class="serif text-[25px] font-bold tracking-tight">FlowerGo<span class="text-flora-green">.</span></span>
       </RouterLink>
-      <div class="hidden max-w-[440px] flex-1 items-center rounded-full border border-[#e8e8df] bg-white px-4 py-3 md:flex">
+      <div class="hidden max-w-[440px] flex-1 items-center rounded-full border border-[#e8e8df] px-4 py-3 md:flex">
         <Search :size="18" class="text-[#89917e]" />
         <input :value="products.query" @input="search($event.target.value)" placeholder="Search flowers..." class="ml-3 w-full bg-transparent text-sm outline-none placeholder:text-[#a3a69c]" />
       </div>

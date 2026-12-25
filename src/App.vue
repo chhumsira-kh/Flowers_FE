@@ -7,6 +7,7 @@ import { useFavoriteStore } from './stores/favoriteStore'
 import AppHeader from './components/AppHeader.vue'
 import BottomNavigation from './components/BottomNavigation.vue'
 import ToastContainer from './components/ToastContainer.vue'
+import SnowEffect from './components/SnowEffect.vue'
 
 const route = useRoute()
 const isBlankLayout = computed(() => Boolean(route.meta.blank))
@@ -25,6 +26,7 @@ onMounted(() => {
 
 <template>
   <LanguageSwitcher v-if="!isBlankLayout" />
+  <SnowEffect v-if="!isBlankLayout" />
 
   <div class="min-h-screen bg-flora-cream text-[#252525]">
     <template v-if="isBlankLayout">

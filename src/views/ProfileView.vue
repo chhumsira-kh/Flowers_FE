@@ -1,17 +1,19 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { Languages, Bell, MessageCircle, ChevronRight, ChevronDown, LogOut, Leaf, User } from 'lucide-vue-next'
+import { Languages, Moon, Sun, MessageCircle, ChevronRight, ChevronDown, LogOut, Leaf, User } from 'lucide-vue-next'
 import { useAuthStore } from '../stores/authStore'
 import { useToastStore } from '../stores/toastStore'
+import { useThemeStore } from '../stores/themeStore'
 import { useI18n } from "vue-i18n";
 import { setLanguage } from "../i18n";
+import { Switch } from '@/components/ui/switch'
 
 const { t, locale } = useI18n();
 
 const changeLanguage = (lang) => {
   setLanguage(lang);
 };
-const notifications = ref(true)
+const themeStore = useThemeStore()
 const avatarFailed = ref(false)
 const auth = useAuthStore()
 const toast = useToastStore()
@@ -87,7 +89,26 @@ function signOut() {
           <ChevronDown :size="14" class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7f8578]" />
         </div>
       </div>
-      <!-- <div class="flex items-center gap-4 border-b border-[#f0f0e9] py-4"><span class="grid h-10 w-10 place-items-center rounded-xl bg-flora-light text-flora-dark"><Bell :size="19" /></span><div class="flex-1"><p class="text-sm font-semibold">{{ t('profile.notifications') }}</p><p class="mt-1 text-xs text-[#999e92]">{{ t('profile.notificationsDesc') }}</p></div><button @click="notifications = !notifications" class="relative h-6 w-11 rounded-full transition" :class="notifications ? 'bg-flora-green' : 'bg-[#d8dcd1]'" :aria-label="notifications ? t('profile.disableNotifications') : t('profile.enableNotifications')"><span class="absolute top-1 h-4 w-4 rounded-full bg-white transition-all" :class="notifications ? 'left-6' : 'left-1'"></span></button></div> -->
+      <div class="flex items-center gap-4 border-b border-[#f0f0e9] py-4">
+        <span class="grid h-10 w-10 place-items-center rounded-xl bg-flora-light text-flora-dark">
+          <Moon v-if="themeStore.isDark" :size="19" />
+          <Sun v-else :size="19" />
+        </span>
+        <div class="flex-1">
+          <p class="text-sm font-semibold">
+            {{ t('profile.darkmode') }}
+          </p>
+          <p class="mt-1 text-xs text-[#999e92]">
+            {{ themeStore.isDark ? 'Dark mode' : 'Light mode' }}
+          </p>
+        </div>
+        <Switch
+          :model-value="themeStore.isDark"
+          :aria-label="t('profile.darkmode')"
+          @update:model-value="themeStore.setDark"
+          class="data-[state=checked]:bg-flora-green data-[state=unchecked]:bg-[#dfe3d7]"
+        />
+      </div>
       <button @click="support" class="flex w-full items-center gap-4 py-4 text-left">
         <span class="grid h-10 w-10 place-items-center rounded-xl bg-flora-light text-flora-dark">
           <MessageCircle :size="19" />
