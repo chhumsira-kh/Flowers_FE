@@ -33,7 +33,7 @@ export const useCartStore = defineStore('cart', () => {
   function load() {
     try {
       const parsed = JSON.parse(localStorage.getItem('florago-cart') || '[]')
-      items.value = Array.isArray(parsed) ? parsed.map(normalizeCartItem) : []
+      items.value = Array.isArray(parsed) ? parsed.slice(0, 1).map(normalizeCartItem) : []
     } catch {
       items.value = []
     }
@@ -41,10 +41,23 @@ export const useCartStore = defineStore('cart', () => {
   function add(product) {
     const targetId = String(product.id)
     const found = items.value.find(i => String(i.id) === targetId)
-    if (found) found.quantity++
-    else items.value.push(normalizeCartItem({ ...product, quantity: 1 }))
+    if (found) {
+      found.quantity++
+      persist()
+      useToastStore().show(`${product.name} added to cart`)
+      return true
+    }
+    if (items.value.length > 0) {
+      useToastStore().show(
+        `You can only order 1 product at a time. Remove "${items.value[0].name}" from cart first.`,
+        'info'
+      )
+      return false
+    }
+    items.value.push(normalizeCartItem({ ...product, quantity: 1 }))
     persist()
     useToastStore().show(`${product.name} added to cart`)
+    return true
   }
   function increase(id) {
     const targetId = String(id)
